@@ -43,6 +43,7 @@ body{padding-bottom:135px}
 nav button{font-size:17px;padding:4px 12px;margin:3px;background:#e9e2ff;color:#2b1e5c}
 nav button[aria-pressed=true]{background:#ffd93d}
 section[hidden]{display:none}.words div{cursor:pointer}
+nav #stars{background:#2b1e5c;color:#fff;border:3px solid #ffd93d}
 </style>
 </head>
 <body>
@@ -102,7 +103,7 @@ function start(){clearTimeout(timer);list=mix(W);i=0;score=0;show()}
 function show(){
  $("msg").textContent="";$("opts").innerHTML="";
  $("ship").style.left=score/W.length*92+"%";
- if(i==list.length){$("pic").textContent=score==W.length?"🏆":"🌟";$("q").textContent=`Mission complete! ${score*10} points`;$("msg").textContent=score==W.length?"🎉 You reached the planet! You are a super astronaut!":"👏 Well done for trying! Fly again and reach the planet!";return}
+ if(i==list.length){$("pic").textContent=score==W.length?"🏆":"🌟";$("q").textContent=`Mission complete! ${score} out of ${W.length} ⭐`;$("msg").textContent=score==W.length?"🎉 You reached the planet! You are a super astronaut!":"👏 Well done for trying! Fly again and reach the planet!";return}
  const w=list[i];
  $("pic").textContent=w[2];
  $("q").textContent=`Picture ${i+1} of ${W.length}: What is it?`;
