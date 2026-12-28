@@ -206,13 +206,14 @@ function drawCerts(){
   d.innerHTML=`<h3>🎓 Certificate of Appreciation</h3><div class="who"></div><div><b>${c.unit}</b><br>${c.story}<br>⭐ ${c.score}/5 ${medal}<br>Teacher: Basma Saif Al Omairi · Al Israa School</div><button>📤 أرسل لمعلمتي</button><div dir="rtl" lang="ar" aria-live="polite"></div>`;
   d.querySelector(".who").textContent=$("sname").value;
   const btn=d.querySelector("button"),out=d.lastElementChild;
+  const done=()=>{btn.textContent="✅ أُرسلت";btn.disabled=true};if(load("sent-"+c.id))done();
   btn.onclick=()=>{
    const name=$("sname").value.trim(),cls=$("sclass").value;
    if(!name||!cls){out.textContent="اكتب اسمك واختر صفك أولاً";return}
    if(!navigator.onLine){out.textContent="لا يوجد إنترنت، حاول لاحقاً";return}
    btn.disabled=true;out.textContent="جارٍ الإرسال...";
    const body=new URLSearchParams({"entry.922258519":name,"entry.993572892":cls,"entry.742169571":c.unit,"entry.808785659":c.story,"entry.845297560":c.score+"/5"});
-   fetch(FORM,{method:"POST",mode:"no-cors",body}).then(()=>{out.textContent="✅ تم الإرسال"}).catch(()=>{out.textContent="لم يتم الإرسال، حاول مرة أخرى"}).finally(()=>btn.disabled=false);
+   fetch(FORM,{method:"POST",mode:"no-cors",body}).then(()=>{save("sent-"+c.id,1);done();out.textContent="✅ تم الإرسال"}).catch(()=>{out.textContent="لم يتم الإرسال، حاول مرة أخرى"}).finally(()=>{if(!load("sent-"+c.id))btn.disabled=false});
   };
   $("certs").appendChild(d);
  });
