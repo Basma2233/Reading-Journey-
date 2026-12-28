@@ -54,13 +54,15 @@ nav button[data-t=prize]{background:#ff8a2b;color:#2b1e5c;font-size:20px;border:
 .fall{position:fixed;top:-50px;font-size:32px;pointer-events:none;z-index:20;animation:fall 3s linear forwards}
 @keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){nav button[data-t=prize],#prize.won{animation:none}.fall{display:none}}
+#sname,#sclass{font:inherit;margin:4px;max-width:100%;border:3px solid #8a5ce0;border-radius:16px;padding:2px 10px;text-align:center}
+.cc{border:6px double #ffc62e;border-radius:20px;background:#fffbe8;margin:14px 0;padding:10px}
 </style>
 </head>
 <body>
 <header><h1>📚 Build My Reading Journey</h1><div>Grade 4 🌈 Read, listen and play!</div><div>👩‍🏫 Teacher: Basma Saif Al Omairi</div><div>🏫 Al Israa School</div><div><img id="hero" alt="Omani boy and girl welcoming you"></div>
 </header>
 <div id="buddy"><img id="kids" alt="Omani boy and girl"></div>
-<nav><a href="index.html">🏠 Home</a><button data-t="ws">📘 Words</button><button data-t="read">📖 Story</button><button data-t="fun">🎁 Fun Box</button><button data-t="quiz">📝 Quiz</button><button data-t="prize">🏆 My Prize</button><span id="stars" aria-live="polite">⭐ 0</span></nav>
+<nav><a href="index.html">🏠 Home</a><button data-t="ws">📘 Words</button><button data-t="read">📖 Story</button><button data-t="fun">🎁 Fun Box</button><button data-t="quiz">📝 Quiz</button><button data-t="prize">🏅 My Certificates</button><span id="stars" aria-live="polite">⭐ 0</span></nav>
 <main>
 <section id="ws">
 <h2>📘 Tap a word and listen</h2>
@@ -101,14 +103,15 @@ nav button[data-t=prize]{background:#ff8a2b;color:#2b1e5c;font-size:20px;border:
 <div id="result" aria-live="polite" style="font-weight:bold"></div>
 </section>
 <section id="prize" style="border:8px double #ffc62e">
-<div id="cup" style="font-size:90px;line-height:1.3">🎁</div>
-<h2 id="ptitle">Collect 20 stars!</h2>
-<p id="ptext">You have 0 stars.</p>
-<div id="cert" hidden>
-<input id="sname" placeholder="Write your name" aria-label="Your name" style="font:inherit;text-align:center;max-width:100%;border:3px solid #8a5ce0;border-radius:16px">
-<p>🎓 <b>Certificate of Appreciation</b><br>Teacher: Basma Saif Al Omairi<br>Al Israa School</p>
-<p>📸 Take a screenshot and show your teacher.</p>
+<div id="cup" style="font-size:70px;line-height:1.3">🎁</div>
+<h2 id="ptitle">My Certificates</h2>
+<p id="ptext"></p>
+<div id="cert" hidden>🏆 <b>Super Reader!</b></div>
+<div dir="rtl" lang="ar">
+<input id="sname" placeholder="اسمك واسم الأب" aria-label="اسم الطالب واسم الأب">
+<select id="sclass" aria-label="الصف"><option value="">اختر الصف</option><option>4/4</option><option>4/5</option><option>4/7</option></select>
 </div>
+<div id="certs"></div>
 </section>
 </main>
 <script>
@@ -174,7 +177,7 @@ function quiz(){
    b.onclick=()=>{
     const bs=d.querySelectorAll("button");bs.forEach(y=>y.disabled=true);
     bs[c].textContent="✅ "+o[c];bs[c].style.opacity=1;
-    const f=first("u5q"+n);if(k==c){pts++;if(f)star()}else{b.textContent="❌ "+x;b.style.background="#ffb3b3"}
+    const f=first("u5q"+n);if(load("u5first"+n)===null)save("u5first"+n,k==c?1:0);setTimeout(award,1500);if(k==c){pts++;if(f)star()}else{b.textContent="❌ "+x;b.style.background="#ffb3b3"}
     if(++done==Q.length)$("result").textContent=`🏅 You got ${pts} out of ${Q.length}. ${pts==5?"Excellent! You are a reading star! 🌟":pts>=3?"Great job! Keep reading! 👏":"Good try! Read again, you can do it! 💪"}`;
    };
    d.appendChild(b);
@@ -187,6 +190,34 @@ document.querySelectorAll("#words div").forEach((d,k)=>{d.tabIndex=0;d.setAttrib
 function tab(id){window.speechSynthesis&&speechSynthesis.cancel();document.querySelectorAll("main>section").forEach(x=>x.hidden=x.id!=id);document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.t==id));if(id=="prize"&&stars>=20)party();scrollTo(0,id=="ws"?0:document.querySelector("nav").offsetTop)}
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>tab(b.dataset.t));
 tab("ws");scrollTo(0,0);
+const FORM="https://docs.google.com/forms/d/e/1FAIpQLSfkySarYXG_gPaxtiypzmodo7Vd59g5UgWY-CYgOFoGC9l8pQ/formResponse";
+function certs(){try{return JSON.parse(load("certs"))||[]}catch(e){return[]}}
+function award(){
+ const r=[0,1,2,3,4].map(n=>load("u5first"+n));
+ if(r.includes(null)||certs().some(c=>c.id=="u5"))return;
+ save("certs",JSON.stringify([...certs(),{id:"u5",unit:"Unit 5 Hobbies",story:"Salim's Hobby Day",score:r.filter(x=>x=="1").length}]));
+ drawCerts();tab("prize");party();cheer("Congratulations!")
+}
+function drawCerts(){
+ const list=certs();$("certs").innerHTML=list.length?"":"<p>🔒 Answer the quiz to get your certificate.</p>";
+ list.forEach(c=>{
+  const d=document.createElement("div");d.className="cc";
+  const medal=["💪 Great Effort","💪 Great Effort","💪 Great Effort","🥉 Bronze","🥈 Silver","🥇 Gold"][c.score];
+  d.innerHTML=`<h3>🎓 Certificate of Appreciation</h3><div class="who"></div><div><b>${c.unit}</b><br>${c.story}<br>⭐ ${c.score}/5 ${medal}<br>Teacher: Basma Saif Al Omairi · Al Israa School</div><button>📤 أرسل لمعلمتي</button><div dir="rtl" lang="ar" aria-live="polite"></div>`;
+  d.querySelector(".who").textContent=$("sname").value;
+  const btn=d.querySelector("button"),out=d.lastElementChild;
+  btn.onclick=()=>{
+   const name=$("sname").value.trim(),cls=$("sclass").value;
+   if(!name||!cls){out.textContent="اكتب اسمك واختر صفك أولاً";return}
+   if(!navigator.onLine){out.textContent="لا يوجد إنترنت، حاول لاحقاً";return}
+   btn.disabled=true;out.textContent="جارٍ الإرسال...";
+   const body=new URLSearchParams({"entry.922258519":name,"entry.993572892":cls,"entry.742169571":c.unit,"entry.808785659":c.story,"entry.845297560":c.score+"/5"});
+   fetch(FORM,{method:"POST",mode:"no-cors",body}).then(()=>{out.textContent="✅ تم الإرسال"}).catch(()=>{out.textContent="لم يتم الإرسال، حاول مرة أخرى"}).finally(()=>btn.disabled=false);
+  };
+  $("certs").appendChild(d);
+ });
+}
+$("sclass").value=load("sclass")||"";$("sclass").onchange=e=>save("sclass",e.target.value);
 let gen=0;
 function pickGame(n){gen++;clearTimeout(timer);$("arena").innerHTML="";$("gmsg").textContent="";$("space").hidden=n!=0;$("hint").textContent=["اختر اسم الصورة","طابق الصورة مع الكلمة","اضغط استمع ثم فرقع البالون","رتب الحروف لتكتب الكلمة"][n];[start,memory,balloons,build][n]()}
 function btn(t,cls,f){const b=document.createElement("button");b.innerHTML=t;b.className=cls;b.onclick=()=>f(b);$("arena").appendChild(b);return b}
@@ -231,7 +262,8 @@ function build(){
  })();
 }
 stars=+load("stars2")||0;paint();
-$("sname").value=load("sname")||"";$("sname").oninput=e=>save("sname",e.target.value);
+$("sname").value=load("sname")||"";$("sname").oninput=e=>{save("sname",e.target.value);document.querySelectorAll(".who").forEach(w=>w.textContent=e.target.value)};
+drawCerts();if(location.hash=="#certs")tab("prize");
 </script>
 </body>
 </html>
