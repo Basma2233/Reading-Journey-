@@ -56,6 +56,7 @@ nav button[data-t=prize]{background:#ff8a2b;color:#2b1e5c;font-size:20px;border:
 @media(prefers-reduced-motion:reduce){nav button[data-t=prize],#prize.won{animation:none}.fall{display:none}}
 #sname,#sclass{font:inherit;margin:4px;max-width:100%;border:3px solid #8a5ce0;border-radius:16px;padding:2px 10px;text-align:center}
 .cc{border:6px double #ffc62e;border-radius:20px;background:#fffbe8;margin:14px 0;padding:10px}
+.say{font-size:18px;padding:0 10px;margin:0 6px;background:#ffd93d}.say::after{content:"🔊"}
 </style>
 </head>
 <body>
@@ -65,7 +66,7 @@ nav button[data-t=prize]{background:#ff8a2b;color:#2b1e5c;font-size:20px;border:
 <nav><a href="index.html">🏠 Home</a><button data-t="ws">📘 Words</button><button data-t="read">📖 Story</button><button data-t="fun">🎁 Fun Box</button><button data-t="quiz">📝 Quiz</button><button data-t="prize">🏅 My Certificates</button><span id="stars" aria-live="polite">⭐ 0</span></nav>
 <main>
 <section id="ws">
-<h2>📘 Tap a word and listen</h2>
+<h2>📘 Tap a card to flip and listen</h2>
 <div class="words" id="words"></div>
 </section>
 <section id="read">
@@ -77,13 +78,15 @@ nav button[data-t=prize]{background:#ff8a2b;color:#2b1e5c;font-size:20px;border:
 <p>After that, he sees Aisha. She says, “I <b>play chess</b>. I think and then I move.” Salim says, “Chess is clever!”</p>
 <p>Last, Salim sees some robot parts. He wants to <b>build a robot</b>, but it is difficult. His four friends help him. The robot moves!</p>
 <p>Salim is very happy. Now he has a new hobby and good friends.</p></div>
-<button onclick="listen()">🔊 Listen</button>
+<button onclick="listen()">🔊 Listen</button><button onclick="slow()">🐢 Slow</button>
 <button onclick="speechSynthesis.cancel()">⏹ Stop</button>
 </section>
 <section id="fun">
 <h2>🎁 Fun Box</h2>
+<p dir="rtl" lang="ar">⭐ كل لعبة لها نجوم، ركز من أول مرة</p>
 <p>Choose a game!</p>
 <button onclick="pickGame(0)">🚀 Space</button><button onclick="pickGame(1)">🧠 Memory</button><button onclick="pickGame(2)">🎈 Balloons</button><button onclick="pickGame(3)">🔤 Build it</button>
+<p id="again" dir="rtl" lang="ar" hidden>🔁 هذا تدريب، النجوم حسبت سابقاً</p>
 <p id="hint" dir="rtl" lang="ar" style="font-weight:800;color:#ffd93d"></p>
 <div id="arena"></div>
 <div id="space" hidden>
@@ -101,6 +104,10 @@ nav button[data-t=prize]{background:#ff8a2b;color:#2b1e5c;font-size:20px;border:
 <div id="qs"></div>
 <button onclick="quiz()">🔄 Try again</button>
 <div id="result" aria-live="polite" style="font-weight:bold"></div>
+<hr><h2>🔀 Put the story in order</h2>
+<p>Tap what happens first, next, then, after that and last.</p>
+<div id="order"></div><p id="omsg" aria-live="polite" style="font-weight:bold"></p>
+<button onclick="ordering()">🔄 Play again</button>
 </section>
 <section id="prize" style="border:8px double #ffc62e">
 <div id="cup" style="font-size:70px;line-height:1.3">🎁</div>
@@ -190,6 +197,26 @@ document.querySelectorAll("#words div").forEach((d,k)=>{d.tabIndex=0;d.setAttrib
 function tab(id){window.speechSynthesis&&speechSynthesis.cancel();document.querySelectorAll("main>section").forEach(x=>x.hidden=x.id!=id);document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.t==id));if(id=="prize"&&stars>=20)party();scrollTo(0,id=="ws"?0:document.querySelector("nav").offsetTop)}
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>tab(b.dataset.t));
 tab("ws");scrollTo(0,0);
+function slow(){if(!window.speechSynthesis)return;speechSynthesis.cancel();current=new SpeechSynthesisUtterance($("story").textContent);current.lang="en-GB";current.rate=.55;speechSynthesis.speak(current)}
+function ordering(){
+ const E=["🎣 Salim meets Hamed.","⛵ He meets Yousef.","🧶 He sees Maryam.","♟️ He sees Aisha.","🤖 The robot moves."];
+ let n=0;$("order").innerHTML="";$("omsg").textContent="";
+ mix(E).forEach(t=>{const b=document.createElement("button");b.textContent=t;b.style.display="block";b.style.margin="8px auto";
+  b.onclick=()=>{
+   if(t!==E[n]){$("omsg").textContent="💪 "+pick(TRY);return}
+   b.textContent=(++n)+". "+t;b.disabled=true;$("omsg").textContent=n==E.length?"🎉 Great! The story is in order.":"⭐ "+pick(GOOD);
+  };$("order").appendChild(b)});
+}
+ordering();
+const SEN=["I go fishing with my dad.","I go sailing with my uncle.","I can knit. Look at my red scarf!","I play chess. I think and then I move.","He wants to build a robot."];
+document.querySelectorAll("#words div").forEach((d,k)=>{
+ const front=d.innerHTML;let back=false;
+ d.onclick=()=>{back=!back;d.innerHTML=back?SEN[k]:front;cheer(back?SEN[k]:W[k][0])};
+});
+document.querySelectorAll("#story p").forEach(p=>{
+ p.innerHTML=p.innerHTML.replace(/[^.!?]+[.!?]+”?/g,'<span>$&</span><button class="say" aria-label="Listen to this sentence"></button>');
+ p.querySelectorAll(".say").forEach(b=>b.onclick=()=>cheer(b.previousElementSibling.textContent));
+});
 const FORM="https://docs.google.com/forms/d/e/1FAIpQLSfkySarYXG_gPaxtiypzmodo7Vd59g5UgWY-CYgOFoGC9l8pQ/formResponse";
 function certs(){try{return JSON.parse(load("certs"))||[]}catch(e){return[]}}
 function award(){
@@ -220,7 +247,7 @@ function drawCerts(){
 }
 $("sclass").value=load("sclass")||"";$("sclass").onchange=e=>save("sclass",e.target.value);
 let gen=0;
-function pickGame(n){gen++;clearTimeout(timer);$("arena").innerHTML="";$("gmsg").textContent="";$("space").hidden=n!=0;$("hint").textContent=["اختر اسم الصورة","طابق الصورة مع الكلمة","اضغط استمع ثم فرقع البالون","رتب الحروف لتكتب الكلمة"][n];[start,memory,balloons,build][n]()}
+function pickGame(n){gen++;clearTimeout(timer);$("arena").innerHTML="";$("gmsg").textContent="";$("space").hidden=n!=0;$("hint").textContent=["اختر اسم الصورة","طابق الصورة مع الكلمة","اضغط استمع ثم فرقع البالون","رتب الحروف لتكتب الكلمة"][n];$("again").hidden=!W.every(w=>load("done-"+["u5s","u5m","u5b","u5t"][n]+w[0])!==null);[start,memory,balloons,build][n]()}
 function btn(t,cls,f){const b=document.createElement("button");b.innerHTML=t;b.className=cls;b.onclick=()=>f(b);$("arena").appendChild(b);return b}
 function win(){$("arena").innerHTML='<div style="font-size:80px">🎉</div>';$("gmsg").textContent="Amazing! You finished the game. Try another one!";cheer("Amazing!")}
 function praise(ok){const t=pick(ok?GOOD:TRY);$("gmsg").textContent=(ok?"⭐ ":"💪 ")+t;cheer(t);beep(ok?880:200)}
@@ -235,17 +262,19 @@ function memory(){
  }));
 }
 function balloons(){
- const order=mix(W),g=gen;let n=0;
- (function round(){
-  if(g!=gen)return;if(n==order.length)return win();
-  const w=order[n];let tried=false,done=false;$("arena").innerHTML="<p>Listen and pop the right balloon!</p>";
-  btn("🔊 Hear it","",()=>cheer(w[0]));$("arena").appendChild(document.createElement("br"));
-  mix(W).forEach(o=>btn(o[2],"bal",b=>{
-   if(done)return;const ok=o===w;if(!tried){tried=true;if(first("u5b"+w[0])&&ok)star()}
-   praise(ok);if(ok){done=true;b.textContent="💥";n++;setTimeout(round,1600)}else b.disabled=true;
-  }).setAttribute("aria-label",o[0]));
-  $("gmsg").textContent="";
- })();
+ const order=mix(W),g=gen;let n=0,tried=false,busy=false;
+ $("arena").innerHTML="<p>Listen and pop the right balloon!</p>";
+ btn("🔊 Hear it","",()=>{if(n<order.length)cheer(order[n][0])});$("arena").appendChild(document.createElement("br"));
+ mix([...W,["swim","","🏊"]]).forEach(o=>btn(o[2],"bal",b=>{
+  if(busy||n==order.length)return;
+  const w=order[n],ok=o[0]===w[0];
+  if(!tried){tried=true;if(first("u5b"+w[0])&&ok)star()}
+  praise(ok);if(!ok)return;
+  b.textContent="💥";b.disabled=true;busy=true;
+  setTimeout(()=>{if(g!=gen)return;n++;tried=false;busy=false;
+   if(n==order.length){$("gmsg").textContent="🎉 Amazing! You popped all the balloons!";cheer("Amazing!")}
+   else $("gmsg").textContent="Press Hear it for the next word."},1500);
+ }).setAttribute("aria-label",o[0]));
 }
 function build(){
  const order=mix(W),g=gen;let n=0;
