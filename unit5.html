@@ -262,18 +262,16 @@ function memory(){
  }));
 }
 function balloons(){
- const order=mix(W),g=gen;let n=0,tried=false,busy=false;
+ const order=mix(W),g=gen;let n=0,tried=false;
  $("arena").innerHTML="<p>Listen and pop the right balloon!</p>";
  btn("🔊 Hear it","",()=>{if(n<order.length)cheer(order[n][0])});$("arena").appendChild(document.createElement("br"));
  mix([...W,["swim","","🏊"]]).forEach(o=>btn(o[2],"bal",b=>{
-  if(busy||n==order.length)return;
+  if(b.disabled||n==order.length)return;
   const w=order[n],ok=o[0]===w[0];
   if(!tried){tried=true;if(first("u5b"+w[0])&&ok)star()}
   praise(ok);if(!ok)return;
-  b.textContent="💥";b.disabled=true;busy=true;
-  setTimeout(()=>{if(g!=gen)return;n++;tried=false;busy=false;
-   if(n==order.length){$("gmsg").textContent="🎉 Amazing! You popped all the balloons!";cheer("Amazing!")}
-   else $("gmsg").textContent="Press Hear it for the next word."},1500);
+  b.textContent="💥";b.disabled=true;n++;tried=false;
+  if(n==order.length)setTimeout(()=>{if(g==gen){$("gmsg").textContent="🎉 Amazing! You popped all the balloons!";cheer("Amazing!")}},1500);
  }).setAttribute("aria-label",o[0]));
 }
 function build(){
